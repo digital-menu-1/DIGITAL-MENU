@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY MENU — Digital Menu</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --primary: #B5651D;
+    --secondary: #E3A857;
+    --bg: #FFF8F0;
+    --accent: #4A2E12;
+    --text: #2E2418;
+    --green: #2E7D32;
+    --card: #FFFFFF;
+    --line: rgba(74,46,18,0.10);
+    --shadow-sm: 0 2px 10px rgba(74,46,18,0.06);
+    --shadow-md: 0 10px 30px rgba(74,46,18,0.10);
+    --shadow-lg: 0 20px 50px rgba(74,46,18,0.16);
+    --radius-lg: 26px;
+    --radius-md: 16px;
+    --radius-sm: 10px;
+    --ease: cubic-bezier(.22,1,.36,1);
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x:hidden;
+  }
+  img{ max-width:100%; display:block; }
+  ::selection{ background: var(--secondary); color:#fff; }
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(227,168,87,0.18), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 110% 10%, rgba(181,101,29,0.10), transparent 60%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  h1,h2,h3{ font-family:'Fraunces', serif; margin:0; color: var(--accent); }
+
+  /* ============ LOADER ============ */
+  #loader{
+    position:fixed; inset:0; z-index:999;
+    background: var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:18px;
+    transition: opacity .6s var(--ease), visibility .6s var(--ease);
+  }
+  #loader.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .loader-mark{
+    width:56px; height:56px; border-radius:50%;
+    border:2px solid var(--line);
+    position:relative;
+  }
+  .loader-mark::before{
+    content:"";
+    position:absolute; inset:-2px;
+    border-radius:50%;
+    border:2px solid transparent;
+    border-top-color: var(--primary);
+    border-right-color: var(--secondary);
+    animation: spin 1s linear infinite;
+  }
+  .loader-mark::after{
+    content:"M";
+    font-family:'Fraunces', serif;
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700;
+    color: var(--accent);
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .loader-text{
+    font-size:11px; letter-spacing:.28em; text-transform:uppercase;
+    color: var(--primary); font-weight:600;
+    opacity:.8;
+  }
+
+  /* ============ LAYOUT SHELL ============ */
+  .wrap{ max-width: 1180px; margin:0 auto; padding:0 20px; position:relative; z-index:1; }
+
+  /* ============ HEADER ============ */
+  header.top{ padding: 40px 0 22px; text-align:center; position:relative; }
+  .brand{
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+    opacity:0; transform: translateY(14px);
+    animation: riseIn .7s var(--ease) .15s forwards;
+  }
+  .logo-mark{
+    width:66px; height:66px;
+    border-radius:50%;
+    background: linear-gradient(150deg, var(--primary), var(--accent));
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: var(--shadow-md);
+    position:relative;
+  }
+  .logo-mark::after{
+    content:"";
+    position:absolute; inset:5px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,0.35);
+  }
+  .logo-mark span{
+    font-family:'Fraunces', serif;
+    color:#FFF8F0; font-weight:700; font-size:20px; position:relative; z-index:1;
+  }
+  .brand-name{
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight:600;
+    letter-spacing: .01em;
+    line-height:1.1;
+  }
+  .brand-hindi{
+    font-family:'Fraunces', serif;
+    font-size:14px; font-weight:500;
+    color: var(--primary);
+    letter-spacing:.02em;
+  }
+  .brand-tag{
+    font-size:11.5px;
+    letter-spacing:.3em;
+    text-transform:uppercase;
+    color: var(--primary);
+    font-weight:600;
+  }
+  .veg-hero-badge{
+    display:inline-flex; align-items:center; gap:9px;
+    font-size:13.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    padding:11px 22px; border-radius:999px;
+    background: rgba(255,255,255,0.45);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.6);
+    box-shadow: var(--shadow-md); color: var(--green);
+    margin-top:10px;
+  }
+  .veg-hero-badge .sq{
+    width:18px; height:18px; border-radius:4px; background:rgba(255,255,255,0.7);
+    border:2.5px solid var(--green); display:flex; align-items:center; justify-content:center;
+  }
+  .veg-hero-badge .sq::after{ content:""; width:8px; height:8px; border-radius:50%; background: var(--green); }
+
+  /* ============ COMPACT GLASS SEARCH (top-right) ============ */
+  .search-compact{
+    position:fixed; top:14px; right:14px; z-index:80;
+    display:flex; align-items:center;
+    opacity:0; animation: riseIn .7s var(--ease) .3s forwards;
+  }
+  .search-flyout{
+    display:flex; align-items:center;
+    max-width:0; overflow:hidden;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.7);
+    border-radius:999px;
+    box-shadow: var(--shadow-md);
+    transition: max-width .4s var(--ease), margin .4s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease);
+    margin-right:0;
+  }
+  .search-flyout:focus-within{
+    border-color: var(--secondary);
+    box-shadow: 0 8px 24px rgba(181,101,29,0.28);
+  }
+  .search-compact.open .search-flyout{ max-width:230px; margin-right:10px; }
+  .search-flyout input{
+    width:170px; border:none; outline:none; background:transparent;
+    font-family:'Inter', sans-serif; font-size:14px; color: var(--text);
+    padding: 12px 4px 12px 18px;
+  }
+  .search-flyout input::placeholder{ color:#8A7A62; }
+  .search-clear{
+    flex:0 0 auto; width:24px; height:24px; border-radius:50%;
+    border:none; background: rgba(255,255,255,0.7); color: var(--primary);
+    cursor:pointer; display:none; align-items:center; justify-content:center;
+    font-size:13px; line-height:1; margin-right:8px;
+    transition: background .2s var(--ease);
+  }
+  .search-clear:hover{ background: rgba(255,255,255,0.95); }
+  .search-compact.has-value .search-clear{ display:flex; }
+  .search-toggle{
+    flex:0 0 auto; width:46px; height:46px; border-radius:50%;
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.7);
+    box-shadow: var(--shadow-sm);
+    color: var(--primary); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: all .3s var(--ease);
+  }
+  .search-toggle:hover{ transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .search-toggle:active{ transform: scale(.92); }
+  .search-compact.open .search-toggle{
+    background: linear-gradient(150deg, var(--primary), var(--accent));
+    color:#fff; border-color: transparent;
+  }
+  .search-toggle svg{ width:18px; height:18px; }
+  @media (max-width:520px){
+    .search-compact{ top:10px; right:10px; }
+    .search-flyout input{ width:130px; }
+    .search-compact.open .search-flyout{ max-width:190px; }
+  }
+
+  /* ============ MENU HEADING ============ */
+  .menu-heading{
+    text-align:center; padding: 22px 0 6px;
+    opacity:0; transform: translateY(14px);
+    animation: riseIn .7s var(--ease) .4s forwards;
+  }
+  .menu-heading .eyebrow{
+    font-size:11.5px; letter-spacing:.32em; text-transform:uppercase;
+    color: var(--secondary); font-weight:700; margin-bottom:6px; display:block;
+  }
+  .menu-heading h2{ font-size: clamp(28px,5vw,40px); font-weight:600; }
+  .menu-heading .rule{
+    width:54px; height:2px; margin: 16px auto 0;
+    background: linear-gradient(90deg, var(--secondary), var(--primary));
+    border-radius:2px;
+  }
+
+  /* ============ CATEGORY BAR ============ */
+  .cat-sticky{
+    position: sticky; top:0; z-index:50;
+    background: rgba(255,248,240,0.88);
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    padding: 14px 0; margin-top: 18px;
+    border-bottom: 1px solid transparent;
+    transition: border-color .3s var(--ease), box-shadow .3s var(--ease);
+  }
+  .cat-sticky.scrolled{ border-bottom-color: var(--line); box-shadow: 0 6px 18px rgba(74,46,18,0.06); }
+  .cat-scroll{
+    display:flex; gap:10px; overflow-x:auto; scroll-behavior:smooth;
+    padding: 2px 20px 10px;
+    -ms-overflow-style:none; scrollbar-width:none;
+  }
+  .cat-scroll::-webkit-scrollbar{ display:none; }
+  .cat-pill{
+    flex:0 0 auto; font-family:'Inter', sans-serif;
+    font-size:13.5px; font-weight:600; color: var(--accent);
+    background: var(--card); border:1px solid var(--line);
+    padding: 10px 20px; border-radius: 999px; cursor:pointer;
+    white-space:nowrap; transition: all .3s var(--ease); box-shadow: var(--shadow-sm);
+  }
+  .cat-pill:hover{ transform: translateY(-2px); border-color: var(--secondary); }
+  .cat-pill.active{
+    background: linear-gradient(150deg, var(--primary), var(--accent));
+    color:#fff; border-color: transparent;
+    box-shadow: 0 8px 20px rgba(181,101,29,0.35);
+  }
+
+  .subcat-scroll{
+    display:flex; gap:8px; overflow-x:auto; scroll-behavior:smooth;
+    padding: 0 20px; max-height:0; opacity:0;
+    -ms-overflow-style:none; scrollbar-width:none;
+    transition: max-height .35s var(--ease), opacity .3s var(--ease), padding .35s var(--ease), margin .35s var(--ease);
+  }
+  .subcat-scroll::-webkit-scrollbar{ display:none; }
+  .subcat-scroll.show{ max-height:50px; opacity:1; padding: 4px 20px 2px; margin-top:2px; }
+  .subcat-pill{
+    flex:0 0 auto; font-family:'Inter', sans-serif;
+    font-size:12px; font-weight:600; color: var(--primary);
+    background: transparent; border:1px solid var(--line);
+    padding: 7px 15px; border-radius: 999px; cursor:pointer;
+    white-space:nowrap; transition: all .25s var(--ease);
+  }
+  .subcat-pill:hover{ border-color: var(--secondary); color: var(--accent); }
+  .subcat-pill.active{
+    background: var(--secondary); color:#fff; border-color: transparent;
+  }
+
+  /* ============ GRID ============ */
+  .menu-section{ padding: 30px 0 90px; }
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+    gap: 20px; margin-top: 8px;
+  }
+
+  .card{
+    background: var(--card); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm); border:1px solid var(--line);
+    display:flex; flex-direction:column;
+    opacity:0; transform: translateY(18px) scale(.98);
+    animation: cardIn .55s var(--ease) forwards;
+    transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+    position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, var(--secondary), var(--primary));
+    transform: scaleX(0); transform-origin:left;
+    transition: transform .5s var(--ease);
+  }
+  .card:hover{ transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: var(--secondary); }
+  .card:hover::before{ transform: scaleX(1); }
+
+  .card-body{ padding: 22px 22px 20px; display:flex; flex-direction:column; gap:10px; flex:1; }
+
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .item-cat{ font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color: var(--secondary); font-weight:700; }
+
+  .badge-row{ display:flex; align-items:center; gap:8px; }
+  .veg-badge{
+    width:18px; height:18px; border-radius:4px; flex:0 0 auto;
+    background:#fff; border:2px solid var(--green);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .veg-badge::after{ content:""; width:8px; height:8px; border-radius:50%; background: var(--green); }
+  .veg-badge.nonveg{ border-color:#B3261E; }
+  .veg-badge.nonveg::after{
+    background:#B3261E; border-radius:0;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    width:9px; height:8px;
+  }
+
+  .popular-badge{
+    font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    background: var(--accent); color: var(--secondary);
+    padding: 4px 9px; border-radius: 999px;
+  }
+
+  .name-price-row{ display:flex; align-items:baseline; gap:10px; }
+  .item-name{
+    font-family:'Fraunces', serif; font-size:19px; font-weight:600;
+    color:var(--accent); line-height:1.3; white-space:nowrap;
+  }
+  .price-leader{
+    flex:1; border-bottom: 2px dotted var(--line);
+    margin-bottom:5px; min-width:16px;
+  }
+  .item-price{
+    font-family:'Fraunces', serif; font-weight:700; font-size:18px;
+    color: var(--primary); white-space:nowrap;
+  }
+  .item-desc{ font-size:13.3px; color:#7A6A55; line-height:1.55; margin:0; flex:1; font-style:italic; }
+
+  /* ============ EMPTY STATE ============ */
+  .empty-state{ grid-column: 1/-1; text-align:center; padding: 60px 20px; display:none; }
+  .empty-state.show{ display:block; }
+  .empty-state h3{ font-size:22px; margin-bottom:8px; }
+  .empty-state p{ color:#8A7A62; font-size:14px; }
+
+  /* ============ BACK TO TOP ============ */
+  .to-top{
+    position:fixed; right:18px; bottom:18px; z-index:60;
+    width:48px; height:48px; border-radius:50%;
+    background: linear-gradient(150deg, var(--primary), var(--accent));
+    color:#fff; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: var(--shadow-lg);
+    opacity:0; transform: translateY(16px) scale(.8);
+    pointer-events:none; transition: all .35s var(--ease);
+  }
+  .to-top.show{ opacity:1; transform: translateY(0) scale(1); pointer-events:auto; }
+  .to-top:active{ transform: scale(.9); }
+  .to-top svg{ width:20px; height:20px; }
+
+  footer{ text-align:center; padding: 30px 20px 46px; font-size:12px; color:#9A8A72; letter-spacing:.04em; }
+
+  @keyframes riseIn{ to{ opacity:1; transform: translateY(0); } }
+  @keyframes cardIn{ to{ opacity:1; transform: translateY(0) scale(1); } }
+
+  @media (max-width:520px){
+    .card-body{ padding:16px; }
+    header.top{ padding-top:30px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  }
+  :focus-visible{ outline: 2px solid var(--primary); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-mark"></div>
+  <span class="loader-text">Setting the table…</span>
+</div>
+
+<div class="search-compact" id="searchCompact">
+  <div class="search-flyout">
+    <input type="text" id="searchInput" placeholder="Search menu..." autocomplete="off">
+    <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+  </div>
+  <button class="search-toggle" id="searchToggle" aria-label="Search menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+  </button>
+</div>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo-mark"><span>M</span></div>
+      <div class="brand-name">MY MENU</div>
+      <div class="brand-tag">Tasty · Fresh · Delicious</div>
+    </div>
+  </header>
+
+  <div class="menu-heading">
+    <span class="eyebrow">Freshly Prepared</span>
+    <h2>Our Menu</h2>
+    <div class="rule"></div>
+  </div>
+
+  <div class="cat-sticky" id="catSticky">
+    <div class="cat-scroll" id="catScroll">
+      <button class="cat-pill active" data-group="all">All</button>
+      <button class="cat-pill" data-group="veg">Veg</button>
+      <button class="cat-pill" data-group="nonveg">Non-Veg</button>
+      <button class="cat-pill" data-group="drinks">Drinks</button>
+      <button class="cat-pill" data-group="cakes">Cakes</button>
+    </div>
+    <div class="subcat-scroll" id="subcatScroll"></div>
+  </div>
+
+  <main class="menu-section">
+    <div class="grid" id="grid"></div>
+    <div class="empty-state" id="emptyState">
+      <h3>No dishes found</h3>
+      <p>Try a different search term or category.</p>
+    </div>
+  </main>
+
+</div>
+
+<button class="to-top" id="toTop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+  </svg>
+</button>
+
+<footer>Crafted with care · MY MENU © 2026</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const items = [
+    // ---- VEG: Sandwich ----
+    { name:"Cheese Sandwich", desc:"Molten cheese blend, butter-toasted bread.", price:100, group:"veg", cat:"sandwich", veg:true, popular:true },
+    { name:"Masala Sandwich", desc:"Spiced potato filling, mint chutney, toasted bread.", price:90, group:"veg", cat:"sandwich", veg:true, popular:false },
+    { name:"Grilled Veg Sandwich", desc:"Toasted bread, garden veggies, herbed butter.", price:80, group:"veg", cat:"sandwich", veg:true, popular:false },
+    { name:"Paneer Sandwich", desc:"Spiced cottage cheese, onion, toasted bread.", price:110, group:"veg", cat:"sandwich", veg:true, popular:false },
+
+    // ---- VEG: Pizza ----
+    { name:"Margherita Pizza", desc:"Tomato, mozzarella, fresh basil, wood-fired base.", price:160, group:"veg", cat:"pizza", veg:true, popular:true },
+    { name:"Farmhouse Pizza", desc:"Bell peppers, onion, sweet corn, jalapeño.", price:210, group:"veg", cat:"pizza", veg:true, popular:false },
+    { name:"Paneer Tikka Pizza", desc:"Smoky paneer tikka, onion, capsicum, cheese.", price:230, group:"veg", cat:"pizza", veg:true, popular:false },
+    { name:"Corn & Cheese Pizza", desc:"Sweet corn, extra mozzarella, oregano.", price:190, group:"veg", cat:"pizza", veg:true, popular:false },
+
+    // ---- VEG: Burger ----
+    { name:"Veg Burger", desc:"Grilled patty, lettuce, tomato, house sauce, bun.", price:60, group:"veg", cat:"burger", veg:true, popular:true },
+    { name:"Cheese Burger", desc:"Double cheese, caramelised onion, smoky glaze.", price:90, group:"veg", cat:"burger", veg:true, popular:false },
+    { name:"Aloo Tikki Burger", desc:"Spiced potato patty, tangy chutney, bun.", price:70, group:"veg", cat:"burger", veg:true, popular:false },
+    { name:"Paneer Burger", desc:"Grilled paneer patty, cheese, house sauce.", price:110, group:"veg", cat:"burger", veg:true, popular:false },
+
+    // ---- VEG: Dosa ----
+    { name:"Plain Dosa", desc:"Crisp fermented rice crepe, sambar, chutney.", price:80, group:"veg", cat:"dosa", veg:true, popular:false },
+    { name:"Masala Dosa", desc:"Golden crepe filled with spiced potato masala.", price:110, group:"veg", cat:"dosa", veg:true, popular:true },
+    { name:"Paneer Dosa", desc:"Crisp dosa stuffed with spiced paneer bhurji.", price:130, group:"veg", cat:"dosa", veg:true, popular:false },
+    { name:"Mysore Dosa", desc:"Spicy red chutney layer, crisp golden crepe.", price:120, group:"veg", cat:"dosa", veg:true, popular:false },
+
+    // ---- VEG: Paneer ----
+    { name:"Chilli Paneer", desc:"Crisp paneer, peppers, tangy Indo-Chinese glaze.", price:150, group:"veg", cat:"paneer", veg:true, popular:true },
+    { name:"Paneer Tikka", desc:"Charred cottage cheese skewers, smoky spices.", price:170, group:"veg", cat:"paneer", veg:true, popular:false },
+    { name:"Paneer Butter Masala", desc:"Soft paneer in a rich buttery tomato gravy.", price:180, group:"veg", cat:"paneer", veg:true, popular:true },
+    { name:"Kadai Paneer", desc:"Paneer tossed with peppers, onion, kadai spice.", price:175, group:"veg", cat:"paneer", veg:true, popular:false },
+
+    // ---- VEG: Paav Bhaji ----
+    { name:"Pav Bhaji", desc:"Buttery mashed vegetable curry, toasted pav.", price:110, group:"veg", cat:"paavbhaji", veg:true, popular:true },
+    { name:"Cheese Pav Bhaji", desc:"Classic pav bhaji loaded with grated cheese.", price:140, group:"veg", cat:"paavbhaji", veg:true, popular:false },
+    { name:"Butter Pav Bhaji", desc:"Extra buttery bhaji, soft toasted pav.", price:130, group:"veg", cat:"paavbhaji", veg:true, popular:false },
+    { name:"Jain Pav Bhaji", desc:"No onion no garlic bhaji, toasted pav.", price:120, group:"veg", cat:"paavbhaji", veg:true, popular:false },
+
+    // ---- VEG: Maggie ----
+    { name:"Masala Maggi", desc:"Classic instant noodles, house spice blend.", price:60, group:"veg", cat:"maggie", veg:true, popular:true },
+    { name:"Cheese Maggi", desc:"Masala Maggi topped with melted cheese.", price:80, group:"veg", cat:"maggie", veg:true, popular:false },
+    { name:"Veg Maggi", desc:"Masala noodles loaded with mixed vegetables.", price:75, group:"veg", cat:"maggie", veg:true, popular:false },
+    { name:"Butter Maggi", desc:"Comforting Maggi finished with a knob of butter.", price:70, group:"veg", cat:"maggie", veg:true, popular:false },
+
+    // ---- NON-VEG: Chicken ----
+    { name:"Butter Chicken", desc:"Tandoori chicken in a rich buttery tomato gravy.", price:240, group:"nonveg", cat:"chicken", veg:false, popular:true },
+    { name:"Chicken Tikka", desc:"Char-grilled marinated chicken skewers.", price:220, group:"nonveg", cat:"chicken", veg:false, popular:false },
+    { name:"Chicken Biryani", desc:"Fragrant basmati rice layered with spiced chicken.", price:230, group:"nonveg", cat:"chicken", veg:false, popular:true },
+    { name:"Chicken Roll", desc:"Spiced chicken, onion, chutney, rumali roti.", price:120, group:"nonveg", cat:"chicken", veg:false, popular:false },
+
+    // ---- NON-VEG: Mutton ----
+    { name:"Mutton Curry", desc:"Slow-cooked mutton in a spiced onion gravy.", price:280, group:"nonveg", cat:"mutton", veg:false, popular:true },
+    { name:"Mutton Biryani", desc:"Basmati rice layered with tender spiced mutton.", price:290, group:"nonveg", cat:"mutton", veg:false, popular:false },
+    { name:"Mutton Seekh Kebab", desc:"Minced mutton skewers, charred and smoky.", price:260, group:"nonveg", cat:"mutton", veg:false, popular:false },
+    { name:"Mutton Roll", desc:"Spiced mutton keema, onion, rumali roti.", price:150, group:"nonveg", cat:"mutton", veg:false, popular:false },
+
+    // ---- NON-VEG: Egg ----
+    { name:"Egg Curry", desc:"Boiled eggs simmered in a spiced onion gravy.", price:140, group:"nonveg", cat:"egg", veg:false, popular:false },
+    { name:"Egg Biryani", desc:"Fragrant basmati rice with spiced boiled eggs.", price:150, group:"nonveg", cat:"egg", veg:false, popular:false },
+    { name:"Egg Roll", desc:"Fluffy egg, onion, chutney, rumali roti.", price:90, group:"nonveg", cat:"egg", veg:false, popular:true },
+    { name:"Masala Omelette", desc:"Spiced onion-chilli omelette, toasted bread.", price:80, group:"nonveg", cat:"egg", veg:false, popular:false },
+
+    // ---- DRINKS ----
+    { name:"Cold Coffee", desc:"Chilled espresso, whole milk, whipped cream.", price:100, group:"drinks", veg:true, popular:true },
+    { name:"Chocolate Shake", desc:"Rich chocolate blended with cold milk.", price:120, group:"drinks", veg:true, popular:false },
+    { name:"Lemon Soda", desc:"Sparkling soda, fresh lime, rock salt or sweet.", price:60, group:"drinks", veg:true, popular:false },
+    { name:"Mango Lassi", desc:"Chilled yogurt blended with sweet mango pulp.", price:90, group:"drinks", veg:true, popular:true },
+    { name:"Masala Chai", desc:"Spiced milk tea, brewed fresh.", price:40, group:"drinks", veg:true, popular:false },
+
+    // ---- CAKES ----
+    { name:"Chocolate Cake", desc:"Dark cocoa sponge, ganache layers, cocoa nibs.", price:130, group:"cakes", veg:true, popular:true },
+    { name:"Red Velvet Cake", desc:"Velvety cocoa sponge, cream cheese frosting.", price:150, group:"cakes", veg:true, popular:false },
+    { name:"Black Forest Cake", desc:"Chocolate sponge, whipped cream, cherries.", price:140, group:"cakes", veg:true, popular:true },
+    { name:"Pineapple Cake", desc:"Light sponge, fresh cream, pineapple chunks.", price:120, group:"cakes", veg:true, popular:false }
+  ];
+
+  const SUBCATS = {
+    veg: [
+      { key:"sandwich", label:"Sandwich" },
+      { key:"pizza", label:"Pizza" },
+      { key:"burger", label:"Burger" },
+      { key:"dosa", label:"Dosa" },
+      { key:"paneer", label:"Paneer" },
+      { key:"paavbhaji", label:"Paav Bhaji" },
+      { key:"maggie", label:"Maggie" }
+    ],
+    nonveg: [
+      { key:"chicken", label:"Chicken" },
+      { key:"mutton", label:"Mutton" },
+      { key:"egg", label:"Egg" }
+    ]
+  };
+
+  const CAT_LABELS = {
+    sandwich:"Sandwich", pizza:"Pizza", burger:"Burger", dosa:"Dosa", paneer:"Paneer",
+    paavbhaji:"Paav Bhaji", maggie:"Maggie", chicken:"Chicken", mutton:"Mutton", egg:"Egg"
+  };
+  const GROUP_LABELS = { veg:"Veg", nonveg:"Non-Veg", drinks:"Drinks", cakes:"Cakes" };
+
+  function catLabel(it){
+    return CAT_LABELS[it.cat] || GROUP_LABELS[it.group] || it.group;
+  }
+
+  const grid = document.getElementById("grid");
+  const emptyState = document.getElementById("emptyState");
+  const searchInput = document.getElementById("searchInput");
+  const searchBox = document.getElementById("searchCompact");
+  const searchClear = document.getElementById("searchClear");
+  const searchToggle = document.getElementById("searchToggle");
+  const catScroll = document.getElementById("catScroll");
+  const catSticky = document.getElementById("catSticky");
+  const subcatScroll = document.getElementById("subcatScroll");
+  const toTop = document.getElementById("toTop");
+
+  let activeGroup = "all";
+  let activeSubcat = "all";
+  let query = "";
+
+  function renderSubcats(){
+    const subs = SUBCATS[activeGroup];
+    if(!subs){
+      subcatScroll.innerHTML = "";
+      subcatScroll.classList.remove("show");
+      return;
+    }
+    subcatScroll.innerHTML = `<button class="subcat-pill active" data-sub="all">All ${GROUP_LABELS[activeGroup]}</button>` +
+      subs.map(s => `<button class="subcat-pill" data-sub="${s.key}">${s.label}</button>`).join("");
+    subcatScroll.classList.add("show");
+  }
+
+  function render(){
+    grid.innerHTML = "";
+    const q = query.trim().toLowerCase();
+
+    const filtered = items.filter(it => {
+      const matchesGroup = activeGroup === "all" || it.group === activeGroup;
+      const matchesSubcat = activeSubcat === "all" || it.cat === activeSubcat;
+      const matchesQuery = !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q);
+      return matchesGroup && matchesSubcat && matchesQuery;
+    });
+
+    emptyState.classList.toggle("show", filtered.length === 0);
+
+    filtered.forEach((it, i) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.style.animationDelay = (i * 0.045) + "s";
+
+      card.innerHTML = `
+        <div class="card-body">
+          <div class="card-head">
+            <span class="item-cat">${catLabel(it)}</span>
+            <div class="badge-row">
+              <span class="veg-badge ${it.veg ? "" : "nonveg"}" title="${it.veg ? "Veg" : "Non-Veg"}"></span>
+              ${it.popular ? '<span class="popular-badge">Popular</span>' : ""}
+            </div>
+          </div>
+          <div class="name-price-row">
+            <h3 class="item-name">${it.name}</h3>
+            <span class="price-leader"></span>
+            <span class="item-price">₹${it.price}</span>
+          </div>
+          <p class="item-desc">${it.desc}</p>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // Top-level group filtering (All / Veg / Non-Veg / Drinks / Cakes)
+  catScroll.addEventListener("click", (e) => {
+    const btn = e.target.closest(".cat-pill");
+    if(!btn) return;
+    catScroll.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    activeGroup = btn.dataset.group;
+    activeSubcat = "all";
+    renderSubcats();
+    btn.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
+    render();
+  });
+
+  // Sub-category filtering (only shown for Veg / Non-Veg)
+  subcatScroll.addEventListener("click", (e) => {
+    const btn = e.target.closest(".subcat-pill");
+    if(!btn) return;
+    subcatScroll.querySelectorAll(".subcat-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    activeSubcat = btn.dataset.sub;
+    btn.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
+    render();
+  });
+
+  // Compact glass search: toggle open/close
+  searchToggle.addEventListener("click", () => {
+    const isOpen = searchBox.classList.toggle("open");
+    if(isOpen){ searchInput.focus(); }
+    else if(!query){ searchInput.blur(); }
+  });
+
+  document.addEventListener("click", (e) => {
+    if(!searchBox.contains(e.target) && searchBox.classList.contains("open") && !query){
+      searchBox.classList.remove("open");
+    }
+  });
+
+  // Instant search (debounced)
+  let debounceTimer;
+  searchInput.addEventListener("input", (e) => {
+    query = e.target.value;
+    searchBox.classList.toggle("has-value", query.length > 0);
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(render, 120);
+  });
+
+  searchClear.addEventListener("click", () => {
+    searchInput.value = "";
+    query = "";
+    searchBox.classList.remove("has-value");
+    searchInput.focus();
+    render();
+  });
+
+  // Sticky category bar shadow + back-to-top visibility on scroll
+  window.addEventListener("scroll", () => {
+    catSticky.classList.toggle("scrolled", window.scrollY > 260);
+    toTop.classList.toggle("show", window.scrollY > 500);
+  }, { passive:true });
+
+  toTop.addEventListener("click", () => {
+    window.scrollTo({ top:0, behavior:"smooth" });
+  });
+
+  // Loader
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      document.getElementById("loader").classList.add("hide");
+    }, 550);
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
